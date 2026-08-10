@@ -1,0 +1,21 @@
+root@aks-userpoolbbps-53632651-vmss0001LQ:/run/containerd/io.containerd.runtime.v2.task/k8s.io# crictl inspect fa97c24b7550a4fd92022f70bf5dc5c265b8e32a2f85f6fad395b801c65c4a4c \
+  | jq -r '.status.labels | {
+    pod: ."io.kubernetes.pod.name",
+    namespace: ."io.kubernetes.pod.namespace",
+    container: ."io.kubernetes.container.name"
+  }'
+
+root@aks-userpoolbbps-53632651-vmss0001LQ:/run/containerd/io.containerd.runtime.v2.task/k8s.io# crictl inspect 2ce2668f4782d0a45a2e829c317d20e90b5943af1b9843e3c03176a6b1a4cee2 \
+  | jq -r '.status.labels | {
+    pod: ."io.kubernetes.pod.name",
+    namespace: ."io.kubernetes.pod.namespace",
+    container: ."io.kubernetes.container.name"
+  }'
+
+
+kubectl get pods -A -o json | jq -r --arg ID "fa97c24b7550a4fd92022f70bf5dc5c265b8e32a2f85f6fad395b801c65c4a4c" '
+  .items[]
+  | select(
+      any(.status.containerStatuses[]?.containerID; contains($ID))
+    )
+  | "\(.metadata.namespace)/\(.metadata.name)"
